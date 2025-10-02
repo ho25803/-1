@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SIC/XE Instruction Parser</title>
+</head>
+<body>
+  <h3>Hex 입력</h3>
+  <!-- HEX 값을 입력 -->
+  <input id="hexInput" type="text" placeholder="예: 141033">
+  <!-- 버튼 클릭 시 run() 함수 실행 -->
+  <button onclick="run()">실행</button>
+  <!-- 결과 출력 -->
+  <pre id="output"></pre>
+  <script>
+    function run() {
+      // 사용자가 입력한 16진수 문자열 가져오기
+      let hexInput = document.getElementById("hexInput").value;
+      // 입력받은 HEX → 정수로 변환
+      let num = parseInt(hexInput, 16);
+      // 정수를 24비트 이진수 문자열로 변환 (padStart로 앞자리를 0으로 채움)
+      let bin = num.toString(2).padStart(24, "0");
+      // 앞 6비트 : Opcode
+      let opcode = bin.substring(0,6);
+      // 그 다음 6비트 : nixbpe 플래그
+      let f = bin.substring(6,12);
+      // 마지막 12비트 : disp/address
+      let disp = bin.substring(12);
+      // 결과 문자열을 쌓아갈 변수
+      let out = "";
+      // Binary 출력
+      out += "Binary : " + bin + "\n";
+      // Opcode 출력
+      out += "Opcode : " + opcode + "\n";
+      // nixbpe 플래그 + 각 비트의 의미 출력
+      out += "nixbpe : " + f +
+             ` (n=${f[0]} i=${f[1]} x=${f[2]} b=${f[3]} p=${f[4]} e=${f[5]})\n`;
+      // 주소 지정 방식 판별 (C++ 코드의 Flag bit 부분 대응)
+      out += "Flag bit : SIC/XE, ";
+      out += (f[0]==="1"&&f[1]==="1") ? "Simple, "
+           : (f[0]==="1" ? "Indirect, " : "Immediate, ");
+      out += (f[4]==="1") ? "PC-relative, "
+           : (f[3]==="1" ? "Base-relative, " : "Direct, ");
+      out += (f[5]==="1") ? "Format 4" : "Format 3";
+      out += "\n";
+      // disp/addr 출력
+      out += "disp/addr : " + disp + "\n";
+      // disp를 정수로 변환 후 16진수로 출력
+      out += "Target Address = 0x" + parseInt(disp, 2).toString(16) + "\n";
+      // 레지스터 A의 값은 예시 고정값 출력
+      out += "Register A value = 0x103000\n";
+      // 결과를 <pre> 태그에 출력
+      document.getElementById("output").textContent = out;
+    }
+  </script>
+</body>
+</html>
